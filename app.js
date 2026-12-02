@@ -87,7 +87,7 @@ function renderSidebar() {
 }
 function stats() {
   return [
-    ['target',overall()+'%','Course progress','violet'], ['book',Object.keys(state.completed).length+' / 8','Topics marked complete','blue'],
+    ['target',overall()+'%','Course progress','violet'], ['book',Object.keys(state.completed).length+' / '+topics.length,'Topics marked complete','blue'],
     ['quiz',state.attempts.filter(attempt => attempt.topic !== null).length,'Quizzes completed','teal'],['cards',Object.keys(state.cards).length,'Flashcards reviewed','amber']
   ].map(([symbol,value,label,color]) => `<div class="stat panel"><span class="tile ${color}">${icon(symbol)}</span><div><strong>${value}</strong><small>${label}</small></div></div>`).join('');
 }
@@ -118,7 +118,7 @@ function home() {
     </section>
     <section class="stats-grid" aria-label="Study overview">${stats()}</section>
     <section class="continue panel"><div class="tile violet">${icon('book')}</div><div><div class="eyebrow">${state.last ? 'CONTINUE STUDYING' : 'START HERE'} · TOPIC ${pad(resume.id)}</div><h2>${esc(resume.title)}</h2></div>${button('Continue',topicLink(resume.id),'arrow','secondary')}</section>
-    <section class="topic-list"><div class="section-title"><div><h2>Course topics</h2><p>Work through the eight topics at your own pace.</p></div>${pill('8 topics')}</div><div class="topic-grid">${topics.map(topicCard).join('')}</div></section>
+    <section class="topic-list"><div class="section-title"><div><h2>Course topics</h2><p>Work through the ${topics.length} topics at your own pace.</p></div>${pill(topics.length+' topics')}</div><div class="topic-grid">${topics.map(topicCard).join('')}</div></section>
     <div class="home-bottom"><section class="panel content-panel"><h2>Quick actions</h2><div class="quick-links">${button('Continue Notes',topicLink(resume.id,'notes'),'book')}${button('Practice Quiz','#practice','quiz')}${button('Flashcards','#recall','cards')}${button('Mixed Exam','#mixed','exam')}</div></section><section class="panel content-panel"><h2>Recent study activity</h2>${activity()}</section></div>
   </div>`;
 }
@@ -127,7 +127,7 @@ const bookmark = (key, label) => `<button class="button bookmark ${state.bookmar
 function processDiagram(t) {
   if (!t.process) return '';
   const [title,...steps] = t.process;
-  const concept = {1:7, 2:2, 5:4, 7:4, 8:7}[t.id];
+  const concept = {1:7, 2:2, 5:4, 7:4, 8:7, 9:6}[t.id];
   return `<section class="panel content-panel process"><h2>${title}</h2><ol>${steps.map((step,i) => `<li><span>${pad(i+1)}</span><a href="${topicLink(t.id,'notes','note-'+(t.id === 2 && i >= 3 ? 7 : concept))}">${step}</a></li>`).join('')}</ol>${t.id === 5 ? '<p>Move between documentation, code and execution as new clues become available.</p>' : ''}</section>`;
 }
 function comparisonTables(t) {
@@ -217,7 +217,7 @@ function topicPage(t) {
   const body = {notes:()=>conceptNotes(t), 'exam-focus':()=>examFocus(t), quiz:()=>quizView(t), flashcards:()=>flashView(t), 'mind-map':()=>mindMap(t)};
   return `<div class="page">
     <div class="breadcrumbs"><a href="#home">Overview</a>${icon('chevron')}<span>Topic ${pad(t.id)}</span></div>
-    <section class="topic-header panel palette-${(t.id-1)%4}"><div class="tile">${icon(t.icon)}</div><div><div class="eyebrow">TOPIC ${pad(t.id)} / 08</div><h1>${esc(t.title)}</h1><p>${esc(t.description)}</p></div>
+    <section class="topic-header panel palette-${(t.id-1)%4}"><div class="tile">${icon(t.icon)}</div><div><div class="eyebrow">TOPIC ${pad(t.id)} / ${pad(topics.length)}</div><h1>${esc(t.title)}</h1><p>${esc(t.description)}</p></div>
     <div class="topic-actions">${bookmark('topic:'+t.id,'Bookmark topic')}<button class="button primary" data-action="complete" aria-pressed="${isDone}">${icon('check')}${isDone ? 'Completed' : 'Mark complete'}</button></div>
     <div class="topic-meter"><small>${value}% reviewed</small>${progressbar(value,t.short)}</div></section>
     <div class="topic-nav"><div>${t.id > 1 ? button('Previous topic',topicLink(t.id-1),'left') : ''}</div><div>${t.id < topics.length ? button('Next topic',topicLink(t.id+1),'arrow') : ''}</div></div>
@@ -232,7 +232,7 @@ function toolHeader(title, subtitle, symbol) {
 function toolPage() {
   if (route.page === 'progress') return `<div class="page">${toolHeader('Progress & History','See what you’ve covered and decide what to study next.','chart')}${historyView()}</div>`;
   if (route.page === 'bookmarks') return `<div class="page">${toolHeader('Bookmarks','Return to saved topics, notes and exam points.','bookmark')}${bookmarksView()}</div>`;
-  if (route.page === 'mixed') return `<div class="page">${toolHeader('Mixed Exam','Combine questions from all eight topics in a revision test.','exam')}${quizView(null,true)}</div>`;
+  if (route.page === 'mixed') return `<div class="page">${toolHeader('Mixed Exam','Combine questions from all topics in a revision test.','exam')}${quizView(null,true)}</div>`;
   const isQuiz = route.page === 'practice';
   return `<div class="page">${toolHeader(isQuiz ? 'Practice Quiz' : 'Quick Recall / Flashcards',isQuiz ? 'Select a topic and choose when to receive feedback.' : 'Review all topics or open a topic-specific deck.',isQuiz ? 'quiz' : 'cards')}
   ${isQuiz ? '' : flashView()}<div class="topic-grid tool-topics">${topics.map(t => `<article class="panel content-panel"><h2>${esc(t.title)}</h2><p>${isQuiz ? t.quizQuestions.length+' questions' : t.sections.length+' flashcards'}</p>${button(isQuiz ? 'Open quiz' : 'Open deck',topicLink(t.id,isQuiz ? 'quiz' : 'flashcards'),'arrow','secondary')}</article>`).join('')}</div></div>`;
@@ -248,7 +248,7 @@ function startQuiz(t, mode, amount) {
 }
 function quizView(t, mixed = false) {
   if (!quiz) return `<section class="panel content-panel study-tool"><span class="tile violet">${icon(mixed?'exam':'quiz')}</span><h2>${mixed ? 'Choose exam length' : 'Choose a quiz mode'}</h2><p>${mixed ? 'See your score and topic breakdown after submission.' : t.quizQuestions.length+' questions cover key terms, lecture concepts and applied scenarios.'}</p><div class="choice-grid">
-    ${mixed ? [10,20,40,allQuestions.length].map(n => `<button class="button choice" data-action="start-quiz" data-mode="test" data-size="${n}"><strong>${n===allQuestions.length?'Full Revision Exam':n+' questions'}</strong><small>${n===allQuestions.length?n+' questions across all topics':'Balanced across all eight topics'}</small></button>`).join('') :
+    ${mixed ? [10,20,40,allQuestions.length].map(n => `<button class="button choice" data-action="start-quiz" data-mode="test" data-size="${n}"><strong>${n===allQuestions.length?'Full Revision Exam':n+' questions'}</strong><small>${n===allQuestions.length?n+' questions across all topics':'Balanced across all topics'}</small></button>`).join('') :
     '<button class="button choice" data-action="start-quiz" data-mode="practice"><strong>Practice Mode</strong><small>Feedback after each answer</small></button><button class="button choice" data-action="start-quiz" data-mode="test"><strong>Test Mode</strong><small>Feedback after submission</small></button>'}</div></section>`;
   if (quiz.submitted) return quizResults(mixed);
   const q = quiz.questions[quiz.index];

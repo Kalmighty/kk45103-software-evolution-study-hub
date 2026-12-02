@@ -4,9 +4,9 @@ A personal revision tool for **KK45103 Software Evolution Management** at Univer
 
 ## Features
 
-- Eight topic pages with notes, exam focus, quizzes, flashcards and mind maps.
-- 120 scored questions (15 per topic), with practice and test modes, explanations and mixed exams of 10, 20, 40 or 120 questions.
-- 60 flashcards, case studies, process diagrams and comparison tables.
+- Nine topic pages with notes, exam focus, quizzes, flashcards and mind maps.
+- 135 scored questions (15 per topic), with practice and test modes, explanations and mixed exams of 10, 20, 40 or 135 questions.
+- 69 flashcards, case studies, process diagrams and comparison tables.
 - An automotive plant case study in Topic 8 with five separate, unscored practice questions.
 - Search, bookmarks, reviewed sections, completion tracking and quiz history.
 
@@ -20,6 +20,7 @@ A personal revision tool for **KK45103 Software Evolution Management** at Univer
 6. Program Understanding — Part 2
 7. Reuse and Reusability
 8. Management and Organisational Issues
+9. Software Configuration Management & Change Control
 
 ## Run locally
 
